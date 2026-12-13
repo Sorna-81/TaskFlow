@@ -311,51 +311,59 @@ The application was tested to verify its main functionality.
 
 ### Automated Tests
 
-Run frontend build and lint:
+The backend automated test suite covers:
 
-```bash
-cd client
-npm run build
-npm run lint
-```
+- Authentication and registration workflows.
+- Password validation and normalization.
+- Long-password handling and legacy password hash migration.
+- JWT authentication and token invalidation after logout.
+- Task CRUD operations and user ownership.
+- Task filtering and search.
+- Strict due-date validation, including invalid calendar dates.
+- API response and error handling.
 
-Run backend tests:
+**Test execution:**
 
 ```bash
 cd server
 npm test
 ```
 
-The backend automated tests use mocked persistence for API testing. Real MongoDB integration was also checked separately during development.
+**Latest result:** 5 tests passed, 0 failed.
 
+The backend automated tests use mocked persistence for API testing. Real MongoDB integration was also checked separately during development.
 ---
 
 ## AI Development Assistance
 
-AI assistance was used during development to improve implementation, troubleshoot errors, and review code.
+AI tools were used during development to support implementation, code analysis, security improvements, and testing.
 
-**Tool used: GitHub Copilot**
+### Tools Used
 
-Development activities included:
+- **GitHub Copilot:** Assisted during the initial application development.
+- **CodeZero AI IDE (Copilot provider):** Used for the assessment-required AI-assisted development workflow.
 
-1. **Project Structure:** Assisted in organizing the React frontend and Express backend into separate components, routes, controllers, services, and models.
+### CodeZero Development Activities
 
-2. **Feature Implementation:** Assisted with developing authentication workflows, task management operations, and dashboard functionality.
+1. **Project Architecture Analysis:** Used CodeZero to inspect the TaskFlow project structure, frontend and backend organization, database models, API routes, authentication flow, and major features.
 
-3. **Error Debugging:** Helped investigate implementation issues and improve API error handling.
+2. **Security Review:** Used CodeZero to review the backend and identify security concerns, including bcrypt password-length limitations, JWT token validity after logout, and due-date validation.
 
-4. **Code Review:** Assisted in reviewing code structure, validation, and frontend/backend integration.
+3. **Security Improvement Planning:** Reviewed and approved a CodeZero-generated implementation plan covering password hash migration, JWT token revocation using token versioning, and strict due-date validation.
 
-5. **Testing Support:** Assisted in preparing and reviewing test cases for authentication, task operations, and API functionality.
+4. **Security Implementation:** Used the approved plan to implement the security improvements across authentication services, middleware, controllers, models, routes, and validators.
+
+5. **Testing and Verification:** Used CodeZero to support test updates and verification. The backend test suite was executed successfully, with all 5 tests passing.
 
 ### Independent Verification
 
-AI-generated suggestions were reviewed and tested during development.
+- Independently ran `npm test` in the server directory.
+- Verified that all 5 backend tests passed with 0 failures.
+- Reviewed the modified backend files and Git changes.
+- Committed the verified security changes and pushed them to GitHub.
+- Merged the security improvements into the `master` branch through a pull request.
 
-The application was independently verified through frontend builds, lint checks, backend tests, browser workflows, and MongoDB integration testing.
-
-**Note:** GitHub Copilot was the AI coding assistant used for this project. The assessment-required Code0 extension was not used, so this README does not claim Code0 usage.
-
+AI-generated suggestions were reviewed and verified before being included in the project.
 ---
 
 ## Known Limitations

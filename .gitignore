@@ -4,3 +4,7 @@ node_modules/
 !.env.example
 dist/
 coverage/
+
+.code0/
+
+.code0/
