@@ -7,8 +7,15 @@ async function requireAuth(req, res, next) {
 
   try {
     const payload = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ['HS256'] })
-    const user = await User.findById(payload.sub).select('_id name email createdAt')
+    const tokenVersion = payload.tokenVersion === undefined ? 0 : payload.tokenVersion
+    if (!Number.isSafeInteger(tokenVersion) || tokenVersion < 0) {
+      return res.status(401).json({ message: 'Your session is no longer valid. Please sign in again.' })
+    }
+    const user = await User.findById(payload.sub).select('_id name email createdAt tokenVersion')
     if (!user) return res.status(401).json({ message: 'Your session is no longer valid. Please sign in again.' })
+    if (tokenVersion !== (user.tokenVersion || 0)) {
+      return res.status(401).json({ message: 'Your session has ended. Please sign in again.' })
+    }
     req.user = user
     return next()
   } catch (error) {

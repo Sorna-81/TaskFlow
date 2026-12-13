@@ -1,6 +1,22 @@
 const priorities = ['Low', 'Medium', 'High']
 const statuses = ['Pending', 'In Progress', 'Completed']
 
+function parseDueDate(value) {
+  if (typeof value !== 'string') return null
+
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    const date = new Date(`${value}T00:00:00.000Z`)
+    return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value ? date : null
+  }
+
+  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(value)) {
+    const date = new Date(value)
+    return !Number.isNaN(date.getTime()) && date.toISOString() === value ? date : null
+  }
+
+  return null
+}
+
 function validateCredentials(body, registering = false) {
   const errors = {}
   const name = typeof body.name === 'string' ? body.name.trim() : ''
@@ -53,8 +69,8 @@ function validateTask(body, partial = false) {
     else value.status = status
   }
   if (!partial || Object.prototype.hasOwnProperty.call(body, 'dueDate')) {
-    const dueDate = new Date(body.dueDate)
-    if (typeof body.dueDate !== 'string' || !body.dueDate || Number.isNaN(dueDate.getTime())) errors.dueDate = 'Enter a valid due date.'
+    const dueDate = parseDueDate(body.dueDate)
+    if (!dueDate) errors.dueDate = 'Enter a valid due date.'
     else value.dueDate = dueDate
   }
 
