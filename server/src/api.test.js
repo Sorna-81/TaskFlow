@@ -1,6 +1,7 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
 const bcrypt = require('bcryptjs')
+const { createHash } = require('node:crypto')
 const app = require('./app')
 const User = require('./models/User')
 const Task = require('./models/Task')
@@ -43,9 +44,9 @@ function taskQuery(records, filter) {
 
 test('HTTP API covers auth, protected task CRUD, filters, ownership, and dashboard statistics', async (t) => {
   process.env.JWT_SECRET = 'test-secret-with-more-than-thirty-two-characters'
-  const password = 'correct-horse-battery'
+  const password = `${'a'.repeat(72)}-correct-suffix`
   const passwordHash = await bcrypt.hash(password, 4)
-  const account = { _id: userId, id: userId, name: 'Sam Lee', email: 'sam@example.com', passwordHash, createdAt: new Date('2026-01-01') }
+  const account = { _id: userId, id: userId, name: 'Sam Lee', email: 'sam@example.com', passwordHash, passwordHashVersion: 0, tokenVersion: 0, createdAt: new Date('2026-01-01') }
   const records = [{
     _id: foreignTaskId,
     user: otherUserId,
@@ -60,12 +61,22 @@ test('HTTP API covers auth, protected task CRUD, filters, ownership, and dashboa
 
   t.mock.method(User, 'exists', async () => null)
   t.mock.method(User, 'create', async (values) => ({
+    ...Object.assign(account, values),
     ...values,
     _id: userId,
     createdAt: new Date('2026-01-01'),
   }))
   t.mock.method(User, 'findOne', () => ({ select: async () => account }))
   t.mock.method(User, 'findById', () => ({ select: async () => account }))
+  t.mock.method(User, 'updateOne', async (_filter, update) => {
+    if (update.$set) Object.assign(account, update.$set)
+    if (update.$inc) {
+      for (const [field, amount] of Object.entries(update.$inc)) {
+        account[field] = (account[field] || 0) + amount
+      }
+    }
+    return { matchedCount: 1, modifiedCount: 1 }
+  })
   t.mock.method(Task, 'find', (filter) => taskQuery(records, filter))
   t.mock.method(Task, 'countDocuments', async (filter) => records.filter((task) => matches(task, filter)).length)
   t.mock.method(Task, 'create', async (values) => {
@@ -98,6 +109,8 @@ test('HTTP API covers auth, protected task CRUD, filters, ownership, and dashboa
 
   const unauthenticated = await request('/api/tasks')
   assert.equal(unauthenticated.status, 401)
+  const unauthenticatedLogout = await request('/api/auth/logout', { method: 'POST' })
+  assert.equal(unauthenticatedLogout.status, 401)
   const health = await request('/api/health')
   assert.deepEqual(await health.json(), { status: 'ok' })
 
@@ -113,7 +126,12 @@ test('HTTP API covers auth, protected task CRUD, filters, ownership, and dashboa
   })
   assert.equal(registration.status, 201)
   assert.match(registration.headers.get('set-cookie'), /HttpOnly/i)
-  assert.equal(await bcrypt.compare(password, User.create.mock.calls[0].arguments[0].passwordHash), true)
+  const registeredUser = User.create.mock.calls[0].arguments[0]
+  assert.equal(registeredUser.passwordHashVersion, 1)
+  assert.equal(await bcrypt.compare(
+    createHash('sha256').update(password, 'utf8').digest('hex'),
+    registeredUser.passwordHash,
+  ), true)
   const cookie = registration.headers.get('set-cookie').split(';')[0]
 
   const profile = await request('/api/auth/me', { headers: { cookie } })
@@ -122,7 +140,7 @@ test('HTTP API covers auth, protected task CRUD, filters, ownership, and dashboa
 
   const invalidLogin = await request('/api/auth/login', {
     method: 'POST',
-    body: JSON.stringify({ email: 'sam@example.com', password: 'wrong-password' }),
+    body: JSON.stringify({ email: 'sam@example.com', password: `${'a'.repeat(72)}-different-suffix` }),
   })
   assert.equal(invalidLogin.status, 401)
   const login = await request('/api/auth/login', {
@@ -130,6 +148,19 @@ test('HTTP API covers auth, protected task CRUD, filters, ownership, and dashboa
     body: JSON.stringify({ email: 'sam@example.com', password }),
   })
   assert.equal(login.status, 200)
+
+  account.passwordHash = await bcrypt.hash(password, 4)
+  account.passwordHashVersion = 0
+  const legacyLogin = await request('/api/auth/login', {
+    method: 'POST',
+    body: JSON.stringify({ email: 'sam@example.com', password }),
+  })
+  assert.equal(legacyLogin.status, 200)
+  assert.equal(account.passwordHashVersion, 1)
+  assert.equal(await bcrypt.compare(
+    createHash('sha256').update(password, 'utf8').digest('hex'),
+    account.passwordHash,
+  ), true)
 
   const createTask = async (title, dueDate) => request('/api/tasks', {
     method: 'POST',
@@ -179,4 +210,19 @@ test('HTTP API covers auth, protected task CRUD, filters, ownership, and dashboa
   assert.equal(deleted.status, 200)
   const missing = await request(`/api/tasks/${oldTask._id}`, { headers: { cookie } })
   assert.equal(missing.status, 404)
+
+  const logout = await request('/api/auth/logout', { method: 'POST', headers: { cookie } })
+  assert.equal(logout.status, 200)
+  assert.equal(account.tokenVersion, 1)
+  const revokedSession = await request('/api/tasks', { headers: { cookie } })
+  assert.equal(revokedSession.status, 401)
+
+  const relogin = await request('/api/auth/login', {
+    method: 'POST',
+    body: JSON.stringify({ email: 'sam@example.com', password }),
+  })
+  assert.equal(relogin.status, 200)
+  const renewedCookie = relogin.headers.get('set-cookie').split(';')[0]
+  const renewedSession = await request('/api/auth/me', { headers: { cookie: renewedCookie } })
+  assert.equal(renewedSession.status, 200)
 })

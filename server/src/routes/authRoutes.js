@@ -14,7 +14,7 @@ const authLimiter = rateLimit({
 
 router.post('/register', requireSameOrigin, authLimiter, controller.register)
 router.post('/login', requireSameOrigin, authLimiter, controller.login)
-router.post('/logout', requireSameOrigin, controller.logout)
+router.post('/logout', requireAuth, requireSameOrigin, controller.logout)
 router.get('/me', requireAuth, controller.me)
 
 module.exports = router
