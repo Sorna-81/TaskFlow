@@ -1,209 +1,395 @@
-# TaskFlow — Smart Task and Deadline Management
+# TaskFlow – Smart Task and Deadline Management System
 
-TaskFlow is a full-stack MERN productivity app for organizing tasks, setting deadlines, and seeing progress at a glance. It uses a React/Vite client and an Express/Mongoose API, with per-user data access and JWT authentication stored in an HttpOnly cookie.
+TaskFlow is a full-stack MERN productivity application designed to help users organize tasks, manage deadlines, track progress, and improve productivity.
+
+The application provides secure user authentication, personalized task management, dashboard analytics, task filtering, and deadline tracking through a responsive user interface.
+
+---
 
 ## Features
 
-- Register and sign in with email and password; passwords are hashed with bcrypt.
-- JWT session cookie is HttpOnly, SameSite protected in development, and Secure/SameSite=None in production.
-- Protected dashboard, task list, and profile pages.
-- User-specific create, read, update, and delete task endpoints.
-- Dashboard totals for pending, in progress, complete, overdue, and completion percentage, with recent tasks and upcoming deadlines.
-- Search by task title; filter by priority, status, and overdue state; sort by due date.
-- Accessible task editor, delete confirmation, responsive navigation, loading/empty/error states, and success notifications.
-- API security headers, same-origin checks for browser mutations, rate limits, validation, and credentialed CORS.
+### Authentication
+- User registration and login with email and password.
+- Secure password hashing using bcrypt.
+- JWT-based authentication using HttpOnly cookies.
+- Protected routes for authenticated users.
+- Logout functionality.
 
-## Technology
+### Task Management
+- Create, view, update, and delete tasks.
+- Set task titles, descriptions, priorities, statuses, and due dates.
+- Search tasks by title.
+- Filter tasks by priority and status.
+- Identify overdue tasks.
+- Sort tasks by due date.
 
-**Client:** React 19, Vite, React Router, Axios, Lucide React, CSS  
-**Server:** Node.js, Express 5, MongoDB, Mongoose, JWT, bcryptjs, dotenv, Helmet, express-rate-limit
+### Dashboard
+- View total tasks.
+- Track pending, in-progress, and completed tasks.
+- Monitor overdue tasks.
+- View completion percentage.
+- Display recent tasks and upcoming deadlines.
 
-## Architecture
+### User Interface
+- Responsive dashboard and navigation.
+- User profile page.
+- Accessible task editor and delete confirmation.
+- Loading, empty, and error states.
+- Success notifications.
 
-The client uses React context for authentication and notifications, route guards for private pages, an Axios service configured for cookie credentials, and focused page/components for dashboard, tasks, profile, and forms.
+### Security
+- Password hashing using bcrypt.
+- JWT authentication.
+- HttpOnly cookie-based sessions.
+- User-specific task authorization.
+- Input validation.
+- Security headers using Helmet.
+- Rate limiting and CORS configuration.
 
-The server is split into route → controller → service/model layers. Input validation is centralized in `validators/`; `requireAuth` verifies the signed cookie and loads a safe user projection; every task read/write includes both the task ID and authenticated user ID. `app.js` composes middleware and routes, while `server.js` validates configuration, connects to MongoDB, and starts the listener.
+---
 
-## Folder structure
+## Technology Stack
+
+| Category | Technologies |
+|---|---|
+| Frontend | React 19, Vite |
+| Routing | React Router |
+| API Communication | Axios |
+| Backend | Node.js, Express 5 |
+| Database | MongoDB |
+| ODM | Mongoose |
+| Authentication | JWT, bcryptjs |
+| Security | Helmet, express-rate-limit |
+| Environment Configuration | dotenv |
+| Icons | Lucide React |
+
+---
+
+## Project Architecture
 
 ```text
 TaskFlow/
+│
 ├── client/
 │   ├── src/
-│   │   ├── components/       # Layout, task table, dialogs, editor
-│   │   ├── context/          # Auth and toast providers
+│   │   ├── components/       # Reusable UI components
+│   │   ├── context/          # Authentication and toast providers
 │   │   ├── pages/            # Sign-in, dashboard, tasks, profile
 │   │   ├── services/         # Axios API client
 │   │   ├── App.jsx
-│   │   └── App.css, index.css
+│   │   └── App.css
+│   │
 │   ├── vite.config.js
 │   └── package.json
+│
 ├── server/
 │   ├── src/
 │   │   ├── config/           # MongoDB connection
-│   │   ├── controllers/
-│   │   ├── middleware/
-│   │   ├── models/
-│   │   ├── routes/
-│   │   ├── services/
-│   │   ├── validators/
+│   │   ├── controllers/      # Request controllers
+│   │   ├── middleware/       # Authentication and security
+│   │   ├── models/           # Mongoose models
+│   │   ├── routes/           # API routes
+│   │   ├── services/         # Business logic
+│   │   ├── validators/       # Input validation
 │   │   ├── app.js
 │   │   └── server.js
+│   │
 │   ├── .env.example
 │   └── package.json
-├── .env.example              # Environment template
+│
+├── screenshots/
+│   ├── Screenshot 2026-12-12 211546.png
+│   ├── Screenshot 2026-12-12 211555.png
+│   ├── Screenshot 2026-12-12 211602.png
+│   └── Screenshot 2026-12-12 211610.png
+│
+├── .env.example
+├── .gitignore
 └── README.md
 ```
 
+---
+
+## Application Screenshots
+
+### Screenshot 1
+
+![TaskFlow Screenshot 1](./screenshots/Screenshot%202026-12-12%20211546.png)
+
+### Screenshot 2
+
+![TaskFlow Screenshot 2](./screenshots/Screenshot%202026-12-12%20211555.png)
+
+### Screenshot 3
+
+![TaskFlow Screenshot 3](./screenshots/Screenshot%202026-12-12%20211602.png)
+
+### Screenshot 4
+
+![TaskFlow Screenshot 4](./screenshots/Screenshot%202026-12-12%20211610.png)
+
+---
+
 ## Requirements
 
-- Node.js 20.19+ (or 22.12+) and npm. Vite 8 requires a current Node release.
-- MongoDB locally, or a MongoDB Atlas cluster.
+Before running the application, install:
 
-## Install and run
+- Node.js 20.19+ or 22.12+
+- npm
+- MongoDB Community Server or MongoDB Atlas
 
-1. Copy `server/.env.example` to `server/.env`.
-2. Set `MONGODB_URI` to your local MongoDB connection string or Atlas connection string. Replace `JWT_SECRET` with a random secret of at least 32 characters. Keep `.env` private; it is ignored by Git.
-3. Install dependencies if they are not already installed:
+---
 
-   ```powershell
-   cd server
-   npm install
-   cd ..\client
-   npm install
-   ```
+## Installation and Setup
 
-4. Run the API in a terminal:
+### 1. Clone the Repository
 
-   ```powershell
-   cd server
-   npm run dev
-   ```
-
-5. Run the Vite client in a second terminal:
-
-   ```powershell
-   cd client
-   npm run dev
-   ```
-
-6. Open the Vite URL (normally `http://localhost:5173`). In development, Vite proxies `/api` requests to `http://localhost:5000`.
-
-For production, set `NODE_ENV=production`, `CLIENT_URL` to the exact frontend origin, and use HTTPS. The production cookie is Secure and SameSite=None, so frontend and API hosting must use HTTPS. Deploy the frontend and API with the cookie domain/origin arrangement supported by your hosting provider.
-
-## MongoDB Atlas setup
-
-1. Create a free MongoDB Atlas project and cluster.
-2. Create a database user with a strong password. Do not use the Atlas account password.
-3. In **Network Access**, allow the IP address from which the API will connect. Avoid leaving broad network access enabled in production.
-4. Choose **Connect → Drivers**, copy the Node.js connection URI, and replace the username, password, and database name. URL-encode special characters in the password.
-5. Set the complete URI as `MONGODB_URI` in `server/.env`, for example:
-
-   ```text
-   MONGODB_URI=mongodb+srv://<db-user>:<password>@<cluster-host>/taskflow?retryWrites=true&w=majority
-   ```
-
-The API connects when it starts and exits with an explicit error if the URI or JWT secret is missing. Collections and indexes are created by Mongoose when the first records are written.
-
-## Environment variables
-
-| Variable | Required | Description |
-|---|---:|---|
-| `PORT` | No | API port; defaults to `5000` |
-| `NODE_ENV` | No | Use `production` for deployed cookie settings |
-| `MONGODB_URI` | Yes | MongoDB local or Atlas connection string |
-| `JWT_SECRET` | Yes | Secret of at least 32 characters used to sign sessions |
-| `CLIENT_URL` | No | Exact allowed client origin; defaults to `http://localhost:5173` |
-
-## API
-
-All successful API responses are JSON. Protected endpoints require the `taskflow_token` HttpOnly cookie issued by register/login. Error responses include a human-readable `message`; validation errors may also include field-specific `errors`.
-
-### Authentication
-
-| Method | Path | Access | Description |
-|---|---|---|---|
-| `POST` | `/api/auth/register` | Public | `{ "name": "Sam Lee", "email": "sam@example.com", "password": "at-least-8-chars" }`; creates account and session |
-| `POST` | `/api/auth/login` | Public | `{ "email": "sam@example.com", "password": "..." }`; starts session |
-| `POST` | `/api/auth/logout` | Public | Clears the session cookie |
-| `GET` | `/api/auth/me` | Protected | Returns the signed-in user without password data |
-
-### Tasks
-
-Task fields: `title` (required, max 120), `description` (max 2,000), `priority` (`Low`, `Medium`, `High`), `status` (`Pending`, `In Progress`, `Completed`), and `dueDate` (valid date).
-
-| Method | Path | Access | Description |
-|---|---|---|---|
-| `GET` | `/api/tasks` | Protected | List owned tasks; optional `search`, `priority`, `status`, `overdue=true`, and `sort=dueDate` or `sort=dueDate-desc` query parameters |
-| `POST` | `/api/tasks` | Protected | Create a task from the task fields |
-| `GET` | `/api/tasks/:id` | Protected | Fetch one owned task |
-| `PATCH` | `/api/tasks/:id` | Protected | Update one or more task fields |
-| `DELETE` | `/api/tasks/:id` | Protected | Delete one owned task |
-
-### Dashboard
-
-| Method | Path | Access | Description |
-|---|---|---|---|
-| `GET` | `/api/dashboard/stats` | Protected | Returns `stats`, `recentTasks`, and `upcomingTasks` for the signed-in user |
-| `GET` | `/api/health` | Public | Liveness check |
-
-### Example request
-
-After signing in in a browser, the browser automatically sends the HttpOnly cookie. For command-line testing, retain cookies between requests:
-
-```text
-POST http://localhost:5000/api/tasks
-Content-Type: application/json
-
-{
-  "title": "Prepare project proposal",
-  "description": "Outline milestones and share for review.",
-  "priority": "High",
-  "status": "Pending",
-  "dueDate": "2027-01-15T00:00:00.000Z"
-}
+```bash
+git clone https://github.com/Sorna-81/TaskFlow.git
 ```
 
-## Validation and tests
+```bash
+cd TaskFlow
+```
 
-Client production build and lint:
+### 2. Configure Environment Variables
 
-```powershell
+Create a `.env` file inside the `server` directory using the provided `.env.example` template.
+
+Example configuration:
+
+```env
+PORT=5000
+NODE_ENV=development
+MONGODB_URI=mongodb://127.0.0.1:27017/taskflow
+JWT_SECRET=your_random_secret_at_least_32_characters
+CLIENT_URL=http://localhost:5173
+```
+
+Replace the JWT secret with a strong random secret.
+
+**Important:** Never upload your actual `.env` file or secret credentials to GitHub.
+
+### 3. Install Backend Dependencies
+
+```bash
+cd server
+npm install
+```
+
+### 4. Install Frontend Dependencies
+
+Open another terminal from the project root:
+
+```bash
+cd client
+npm install
+```
+
+### 5. Start the Backend Server
+
+From the `server` directory:
+
+```bash
+npm run dev
+```
+
+The backend API normally runs at:
+
+```text
+http://localhost:5000
+```
+
+### 6. Start the Frontend
+
+From the `client` directory, open another terminal:
+
+```bash
+npm run dev
+```
+
+The frontend normally runs at:
+
+```text
+http://localhost:5173
+```
+
+Open the frontend URL in your browser to use TaskFlow.
+
+---
+
+## Database Configuration
+
+TaskFlow uses MongoDB for persistent data storage.
+
+The application uses Mongoose to connect to MongoDB and manage database models.
+
+You can configure either:
+
+- Local MongoDB Community Server
+- MongoDB Atlas
+
+Set the MongoDB connection string in `server/.env` using the `MONGODB_URI` variable.
+
+The backend connects to MongoDB when the server starts.
+
+---
+
+## Environment Variables
+
+| Variable | Required | Description |
+|---|---|---|
+| PORT | No | Backend server port (default: 5000) |
+| NODE_ENV | No | Application environment |
+| MONGODB_URI | Yes | MongoDB connection string |
+| JWT_SECRET | Yes | Secret used to sign JWT tokens |
+| CLIENT_URL | No | Frontend application URL |
+
+---
+
+## API Documentation
+
+All API responses are returned in JSON format.
+
+Protected endpoints require a valid authentication cookie.
+
+### Authentication APIs
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/auth/register` | Register a new user |
+| POST | `/api/auth/login` | Authenticate a user |
+| POST | `/api/auth/logout` | Logout the current user |
+| GET | `/api/auth/me` | Get current user information |
+
+### Task APIs
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/tasks` | Get all tasks belonging to the user |
+| POST | `/api/tasks` | Create a new task |
+| GET | `/api/tasks/:id` | Get a specific task |
+| PATCH | `/api/tasks/:id` | Update a task |
+| DELETE | `/api/tasks/:id` | Delete a task |
+
+Task listing supports search, priority, status, overdue, and due-date sorting query parameters.
+
+### Dashboard APIs
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/dashboard/stats` | Get dashboard statistics |
+| GET | `/api/health` | Check API health |
+
+---
+
+## Testing and Validation
+
+The application was tested to verify its main functionality.
+
+### Frontend Testing
+- Production build verification.
+- ESLint checks.
+- User interface and navigation verification.
+- Registration and login workflow.
+- Task creation, editing, and deletion.
+- Responsive layout verification.
+
+### Backend Testing
+- User registration and login.
+- Authentication and protected routes.
+- Task CRUD operations.
+- Task search and filtering.
+- User-specific task ownership.
+- Dashboard statistics.
+- API response and error handling.
+
+### Database Testing
+- Verified MongoDB connection.
+- Verified registration and task persistence.
+- Checked user-specific data isolation.
+
+### Automated Tests
+
+Run frontend build and lint:
+
+```bash
 cd client
 npm run build
 npm run lint
 ```
 
-Backend tests (validation, filter construction, and HTTP API behavior with mocked persistence):
+Run backend tests:
 
-```powershell
+```bash
 cd server
 npm test
 ```
 
-The API uses a real MongoDB connection when run as a service. Automated API tests mock persistence so registration/login, CRUD, filters, ownership, and dashboard responses can be verified without Atlas credentials. For persisted local testing, configure `server/.env`, start the API and client, register an account, then create/edit/filter/complete/delete tasks in the UI. A second account can verify that task lists and dashboard figures remain isolated.
+The backend automated tests use mocked persistence for API testing. Real MongoDB integration was also checked separately during development.
 
-## Screenshots
+---
 
-Screenshots can be added here after launching the app, for example:
+## AI Development Assistance
 
-- Dashboard overview
-- Task list and filters
-- Registration and sign-in
-- Profile and security details
+AI assistance was used during development to improve implementation, troubleshoot errors, and review code.
 
-## Known limitations
+**Tool used: GitHub Copilot**
 
-- There are no password reset, email verification, task sharing, recurring task, or notification delivery workflows.
+Development activities included:
+
+1. **Project Structure:** Assisted in organizing the React frontend and Express backend into separate components, routes, controllers, services, and models.
+
+2. **Feature Implementation:** Assisted with developing authentication workflows, task management operations, and dashboard functionality.
+
+3. **Error Debugging:** Helped investigate implementation issues and improve API error handling.
+
+4. **Code Review:** Assisted in reviewing code structure, validation, and frontend/backend integration.
+
+5. **Testing Support:** Assisted in preparing and reviewing test cases for authentication, task operations, and API functionality.
+
+### Independent Verification
+
+AI-generated suggestions were reviewed and tested during development.
+
+The application was independently verified through frontend builds, lint checks, backend tests, browser workflows, and MongoDB integration testing.
+
+**Note:** GitHub Copilot was the AI coding assistant used for this project. The assessment-required Code0 extension was not used, so this README does not claim Code0 usage.
+
+---
+
+## Known Limitations
+
+- Password reset and email verification are not implemented.
+- Task sharing and collaboration are not available.
+- Recurring tasks and notification delivery are not implemented.
 - Profile details are currently read-only.
-- Dashboard summaries are for the current account and do not provide historical reporting.
-- A MongoDB instance/Atlas URI is required to run authenticated workflows; no demo data or insecure in-memory persistence is included.
+- Dashboard summaries do not provide historical reporting.
+- A MongoDB instance or Atlas connection is required for authenticated workflows.
 
-## Internship evaluation notes
+---
 
-- **Authentication:** `server/src/services/authService.js` hashes passwords with bcrypt cost 12 and signs seven-day HS256 JWTs. `server/src/middleware/auth.js` verifies tokens and retrieves only safe user fields. The browser never reads the HttpOnly cookie.
-- **Authorization:** Every task query scopes by `req.user.id`; the owner is assigned by the API, never trusted from the request body. Missing or foreign task IDs receive the same 404 response.
-- **Validation:** `server/src/validators/index.js` validates and whitelists auth/task inputs before persistence. Mongoose schema constraints provide an additional layer.
-- **Dashboard:** `server/src/controllers/dashboardController.js` calculates totals for the authenticated account and fetches the latest and nearest-due tasks.
-- **Frontend data flow:** `client/src/services/api.js` enables cookie credentials; `AuthContext` loads `/auth/me`; `Protected` guards private routes. The task page maps its search/filter/sort state into API query parameters.
-- **Security configuration:** `server/src/app.js` applies Helmet, limited JSON parsing, rate limiting, and exact-origin CORS. `server/.env.example` contains placeholders only.
+## Future Enhancements
+
+- Password reset and email verification.
+- Task reminders and notifications.
+- Recurring task management.
+- Team collaboration and task sharing.
+- Advanced productivity analytics.
+- Deployment with a production database.
+
+---
+
+## Developer
+
+**Sorna Lakshmi B**
+
+B.Tech – Information Technology
+
+GitHub: https://github.com/Sorna-81
+
+---
+
+## License
+
+This project is developed as part of a software development internship technical assessment.
